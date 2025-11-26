@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Hello Fullstack + SQLite</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        form {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        input {
+            flex: 1;
+            padding: 0.5rem;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        li {
+            margin-bottom: 0.25rem;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Hello Fullstack + SQLite</h1>
+
+    <!-- Form to submit a new message -->
+    <form id="message-form">
+        <input id="text" name="text" placeholder="Type a message" required />
+        <button type="submit">Save</button>
+    </form>
+
+    <!-- List of messages -->
+    <ul id="messages"></ul>
+
+    <script>
+        const form = document.getElementById("message-form");
+        const input = document.getElementById("text");
+        const list = document.getElementById("messages");
+
+        // Load all messages from the backend API
+        async function loadMessages() {
+            const res = await fetch("/api/messages");
+            const data = await res.json();
+
+            list.innerHTML = "";
+            data.forEach(msg => {
+                const li = document.createElement("li");
+                li.textContent = `#${msg.id}: ${msg.text}`;
+                list.appendChild(li);
+            });
+        }
+
+        // Handle form submit and POST to backend
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const text = input.value.trim();
+            if (!text) return;
+
+            await fetch("/api/messages", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text })
+            });
+
+            input.value = "";
+            loadMessages();
+        });
+
+        // Load messages on page load
+        loadMessages();
+    </script>
+</body>
+
+</html>
